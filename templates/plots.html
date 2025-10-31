@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroAssistant</title>
+  <link
+    href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='styles.css') }}"
+  />
+  <style>
+    main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plots-container {
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1rem;
+      align-items: flex-start;
+    }
+
+    #map {
+      height: 75vh;
+      width: 75%;
+      border-radius: 12px;
+    }
+
+    #map-sidebar {
+      width: 25%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: var(--color-white);
+      box-shadow: var(--box-shadow);
+      font-size: 0.9rem;
+    }
+    
+    /* Mobile Responsive Styles */
+    @media screen and (max-width: 768px) {
+      .container {
+        width: 100%;
+        grid-template-columns: 1fr;
+        padding: 0 var(--padding-1);
+      }
+      
+      main {
+        margin-top: 8rem;
+        padding: 0 1rem;
+      }
+      
+      .plots-container {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 0.5rem;
+      }
+      
+      #map {
+        height: 50vh;
+        width: 100%;
+        order: 1;
+      }
+      
+      #map-sidebar {
+        width: 100% !important;
+        order: 2;
+        padding: 1rem;
+        margin-top: 1rem;
+      }
+      
+      /* Ensure accordion buttons work well on mobile */
+      .accordion {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+      
+      .panel {
+        margin-bottom: 0.5rem;
+      }
+      
+      .right-section {
+        width: 94%;
+        margin: 0 auto 4rem;
+      }
+      
+      .right-section .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        align-items: center;
+        background-color: var(--color-white);
+        padding: 0 var(--padding-1);
+        height: 4.6rem;
+        width: 100%;
+        z-index: 2;
+        box-shadow: 0 1rem 1rem var(--color-light);
+        margin: 0;
+      }
+      
+      .right-section .nav .dark-mode {
+        width: 4.4rem;
+        position: absolute;
+        left: 66%;
+      }
+      
+      .profile .info p {
+        font-size: 0.9rem;
+      }
+    }
+    /* ACCORDION BUTTON */
+    .accordion {
+      background-color: var(--color-white);
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .accordion:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .accordion::before {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      margin-right: 0.75rem;
+      flex-shrink: 0;
+      border: 2px solid rgba(0,0,0,0.1);
+      background-color: var(--plot-color-before, #ccc);
+    }
+    
+    .accordion::after {
+      content: "\25B6"; /* ▶ */
+      font-size: 1rem;
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%) rotate(0deg);
+      transition: transform 0.3s ease;
+    }
+    
+    .accordion.active {
+      background-color: var(--color-primary);
+      color: var(--color-white);
+    }
+    
+    .accordion.active::after {
+      transform: translateY(-50%) rotate(90deg); /* ▶ → ▼ */
+    }
+
+    .panel {
+      max-height: 0;
+      overflow: hidden;
+      background-color: #f8f9fa;
+      border-radius: 0 0 0.75rem 0.75rem;
+      transition: max-height 0.4s ease;
+      margin-bottom: 0.75rem;
+      border: 1px solid #e9ecef;
+      border-top: none;
+      /* static padding so scrollHeight is accurate */
+      padding: 0 1.25rem;
+    }
+    .panel.open {
+      /* padding appears immediately when open */
+      padding: 1rem 1.25rem;
+    }
+    
+    .panel-content {
+      padding: 0.5rem 0;
+    }
+    
+    .crops-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 1rem 0;
+    }
+    
+    .crops-list li {
+      background: white;
+      padding: 0.5rem 0.75rem;
+      margin: 0.25rem 0;
+      border-radius: 0.5rem;
+      border: 1px solid #dee2e6;
+      font-size: 0.9rem;
+      color: #495057;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    
+    .delete-btn {
+      background: transparent !important;
+      color: var(--color-danger) !important;
+      padding: 0.6rem 1.2rem !important;
+      border: 1px solid var(--color-danger) !important;
+      border-radius: 0.5rem !important;
+      cursor: pointer !important;
+      font-size: 0.9rem !important;
+      font-weight: 500 !important;
+      transition: all 0.2s ease !important;
+    }
+    
+    .delete-btn:hover {
+      background: var(--color-danger) !important;
+      color: white !important;
+      transform: translateY(-1px) !important;
+      box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2) !important;
+    }
+
+
+  </style>
+
+  <script
+    src="https://maps.googleapis.com/maps/api/js?key={{ key }}&libraries=drawing,marker"
+    defer
+    onerror="handleMapError()"
+  ></script>
+</head>
+<body>
+  <!-- Save Field Modal -->
+  <div
+    id="save-modal"
+    style="
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    "
+  >
+    <div
+      style="
+        background-color: var(--color-white);
+        padding: 2rem;
+        border-radius: 12px;
+        width: 400px;
+        box-shadow: var(--box-shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      "
+    >
+      <h2 style="color: var(--color-primary); font-size: 1.2rem">
+        Save Field
+      </h2>
+      <form id="plot-form">
+        <label for="field-name"><b>Field Name</b></label>
+        <input
+          type="text"
+          id="field-name"
+          name="field-name"
+          placeholder="Enter field name"
+          style="
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+          "
+          required
+        /><br>
+        <label for="crop-type"><b>Crops</b></label>
+        <br>
+        {% for plant in user_plants %}
+          <input type="checkbox" name="crop-type" value="{{ plant.scientific_name }}" />
+          <label for="crop-type">{{ plant.common_name }} ( {{plant.scientific_name}} )</label>
+          <br>
+        {% endfor %}
+
+      </form>
+      <div style="display: flex; justify-content: flex-end; gap: 1rem">
+        <button
+          id="close"
+          type="button"
+          style="
+            background-color: var(--color-danger);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+          "
+        >
+          Cancel
+        </button>
+        <button
+          id="submit-field"
+          type="button"
+          style="
+            background-color: var(--color-success);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+          "
+        >
+          Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    {% include 'navbar.html' %}
+
+    <main>
+      <div class="plots-container">
+        <div id="map"></div>
+
+        <div id="map-sidebar">
+          <h2 style="font-size: 1.2rem; text-align: center">Plots</h2>
+          <p style="font-size: 0.8rem; color: #666; text-align: center; margin-bottom: 1rem;">
+            Use the polygon tool to draw diagonal plots. Click to add points, double-click to finish.
+          </p>
+          
+
+          {% if plots|length == 0 %}
+            <p style="text-align:center" id="sidebar-status">
+              You have no saved plots.
+            </p>
+          {% endif %}
+
+          {% for plot in plots %}
+            <button type="button" class="accordion" data-plot-color="{{ loop.index0 }}">
+              {{ plot.plot_name }}
+            </button>
+            <div class="panel">
+              <div class="panel-content">
+                <p style="margin: 0 0 0.75rem 0; font-weight: 600; color: #495057; font-size: 0.95rem;">🌱 Crops</p>
+                <ul class="crops-list">
+                  {% for crop in plot.crop %}
+                    <li>{{crop}}</li>
+                  {% endfor %}
+                </ul>
+                <button type="button" class="delete-btn delete-plot-btn" data-plot-name="{{ plot.plot_name }}">
+                  Delete Plot
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+
+          <script>
+            document.querySelectorAll('.delete-plot-btn').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                const name = btn.dataset.plotName;
+                if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
+
+                try {
+                  const res = await fetch('/api/delete_plot', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ plot_name: name })
+                  });
+                  const data = await res.json();
+                  if (res.ok) {
+                    alert(data.message || 'Plot deleted');
+                    window.location.reload();
+                  } else {
+                    throw new Error(data.message || res.statusText);
+                  }
+                } catch (err) {
+                  console.error(err);
+                  alert('Failed to delete plot: ' + err.message);
+                }
+              });
+            });
+          </script>
+
+          <button
+            id="delete-rectangle"
+            type="button"
+            style="
+              display: none;
+              padding: 8px 14px;
+              background: var(--color-danger);
+              color: white;
+              border: none;
+              border-radius: 6px;
+              cursor: pointer;
+            "
+          >
+            Delete
+          </button>
+          <button
+            id="save-rectangle"
+            type="button"
+            style="
+              display: none;
+              padding: 8px 14px;
+              background: var(--color-success);
+              color: white;
+              border: none;
+              border-radius: 6px;
+              cursor: pointer;
+            "
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <div class="right-section">
+      <div class="nav">
+          <button id="menu-btn">
+              <span class="material-icons-sharp">
+                  menu
+              </span>
+          </button>
+          <div class="dark-mode">
+              <span class="material-icons-sharp active">
+                  light_mode
+              </span>
+              <span class="material-icons-sharp">
+                  dark_mode
+              </span>
+          </div>
+
+          <div class="profile">
+              <div class="info">
+                  <p>Hey, <b>{{ username }}</b></p>
+              </div>
+          </div>
+
+      </div>
+
+  </div>
+  </div>
+
+  <script>
+    // Handle Google Maps API errors
+    function handleMapError() {
+      const mapContainer = document.getElementById('map');
+      mapContainer.innerHTML = `
+        <div style="
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          height: 100%;
+          background: #f5f5f5;
+          border-radius: 12px;
+          padding: 2rem;
+          text-align: center;
+        ">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🗺️</div>
+          <h3 style="color: #333; margin-bottom: 1rem;">Google Maps Unavailable</h3>
+          <p style="color: #666; margin-bottom: 1rem;">
+            Please enable billing for your Google Maps API key to use the map features.
+          </p>
+          <p style="color: #888; font-size: 0.9rem;">
+            Visit the <a href="https://console.cloud.google.com/billing" target="_blank">Google Cloud Console</a> 
+            to enable billing for your project.
+          </p>
+        </div>
+      `;
+    }
+
+    // Check if Google Maps loaded successfully
+    function checkGoogleMaps() {
+      if (typeof google === 'undefined' || !google.maps) {
+        handleMapError();
+        return false;
+      }
+      return true;
+    }
+
+    function initAccordion() {
+      document.querySelectorAll(".accordion").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const panel = btn.nextElementSibling;
+          btn.classList.toggle("active");
+          panel.classList.toggle("open");
+
+          if (panel.classList.contains("open")) {
+            panel.style.maxHeight = panel.scrollHeight + "px";
+            panel.addEventListener("transitionend", function handler() {
+              panel.style.maxHeight = "none";
+              panel.removeEventListener("transitionend", handler);
+            });
+          } else {
+            panel.style.maxHeight = panel.scrollHeight + "px";
+            panel.offsetHeight;
+            panel.style.maxHeight = "0";
+          }
+        });
+      });
+    }
+
+    function initMap() {
+      // Check if Google Maps is available
+      if (!checkGoogleMaps()) {
+        return;
+      }
+
+      let currentRectangle = null;
+      let currentCoords = null;
+      const plots = {{ plots | tojson | safe }};
+      const center = {
+        lat: parseFloat({{ lat }}),
+        lng: parseFloat({{ long }})
+      };
+      const bounds = {
+        north: center.lat + 0.00755,
+        south: center.lat - 0.00755,
+        east: center.lng + 0.00755,
+        west: center.lng - 0.00755
+      };
+
+      const map = new google.maps.Map(
+        document.getElementById("map"),
+        {
+          center,
+          zoom: 20,
+          mapTypeId: "satellite",
+          restriction: { latLngBounds: bounds, strictBounds: true },
+          mapId: "bba880249c543ba432e1344c"
+        }
+      );
+
+      // Color palette for different fields
+      const colors = [
+        '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', 
+        '#00FFFF', '#FFA500', '#800080', '#008000', '#FFC0CB'
+      ];
+      
+      plots.forEach((plot, index) => {
+        const color = colors[index % colors.length];
+        
+        // Check if plot has polygon path data
+        if (plot.polygon_path && plot.polygon_path.length > 0) {
+          // Display as polygon
+          new google.maps.Polygon({
+            strokeColor: color,
+            strokeOpacity: 0.8,
+            strokeWeight: 2,
+            fillColor: color,
+            fillOpacity: 0.35,
+            map,
+            paths: plot.polygon_path.map(coord => ({
+              lat: coord.lat,
+              lng: coord.lng
+            }))
+          });
+        } else {
+          // Fallback to rectangle for existing plots
+          new google.maps.Rectangle({
+            strokeColor: color,
+            strokeOpacity: 0.8,
+            strokeWeight: 2,
+            fillColor: color,
+            fillOpacity: 0.35,
+            map,
+            bounds: {
+              north: parseFloat(plot.ne_lat),
+              south: parseFloat(plot.sw_lat),
+              east: parseFloat(plot.ne_long),
+              west: parseFloat(plot.sw_long)
+            }
+          });
+        }
+        
+        // Add marker at southwest corner with unique styling
+        const marker = new google.maps.marker.AdvancedMarkerElement({
+          map,
+          position: {
+            lat: parseFloat(plot.sw_lat),
+            lng: parseFloat(plot.sw_long)
+          },
+          title: plot.plot_name
+        });
+        
+        // Create custom marker content with field name
+        const markerContent = document.createElement('div');
+        markerContent.style.cssText = `
+          background: ${color};
+          color: white;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-size: 12px;
+          font-weight: bold;
+          text-align: center;
+          white-space: nowrap;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          border: 2px solid white;
+          max-width: 120px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        `;
+        markerContent.textContent = plot.plot_name;
+        
+        marker.content = markerContent;
+      });
+      
+      // Set color indicators on accordion buttons
+      document.querySelectorAll('.accordion[data-plot-color]').forEach(button => {
+        const colorIndex = parseInt(button.dataset.plotColor);
+        const color = colors[colorIndex % colors.length];
+        button.style.setProperty('--plot-color', color);
+        button.style.setProperty('--plot-color-before', color);
+      });
+
+      map.setTilt(0);
+
+      const drawingManager = new google.maps.drawing.DrawingManager({
+        drawingMode: google.maps.drawing.OverlayType.POLYGON,
+        drawingControl: true,
+        drawingControlOptions: {
+          position: google.maps.ControlPosition.TOP_CENTER,
+          drawingModes: ["polygon"]
+        },
+        polygonOptions: {
+          fillColor: "#00FF00",
+          fillOpacity: 0.3,
+          strokeWeight: 2,
+          editable: true,
+          draggable: true
+        }
+      });
+      drawingManager.setMap(map);
+
+      google.maps.event.addListener(
+        drawingManager,
+        "overlaycomplete",
+        event => {
+          if (event.type === "polygon") {
+            if (currentRectangle) currentRectangle.setMap(null);
+            currentRectangle = event.overlay;
+            
+            // Get the bounds of the polygon to calculate area
+            const bounds = new google.maps.LatLngBounds();
+            const path = currentRectangle.getPath();
+            for (let i = 0; i < path.getLength(); i++) {
+              bounds.extend(path.getAt(i));
+            }
+            
+            const sw = bounds.getSouthWest();
+            const ne = bounds.getNorthEast();
+            currentCoords = {
+              southwest: [sw.lat(), sw.lng()],
+              northeast: [ne.lat(), ne.lng()],
+              polygonPath: path.getArray().map(point => [point.lat(), point.lng()])
+            };
+            document.getElementById("delete-rectangle").style.display =
+              "inline-block";
+            document.getElementById("save-rectangle").style.display =
+              "inline-block";
+          }
+        }
+      );
+
+      document
+        .getElementById("delete-rectangle")
+        .addEventListener("click", () => {
+          if (currentRectangle) {
+            currentRectangle.setMap(null);
+            currentRectangle = null;
+            currentCoords = null;
+            document.getElementById("delete-rectangle").style.display =
+              "none";
+            document.getElementById("save-rectangle").style.display =
+              "none";
+          }
+        });
+
+      document.getElementById("close").addEventListener("click", () => {
+        document.getElementById("save-modal").style.display = "none";
+      });
+
+      document
+        .getElementById("save-rectangle")
+        .addEventListener("click", () => {
+          if (!currentCoords) return;
+          document.getElementById("save-modal").style.display = "flex";
+        });
+
+      document
+        .getElementById("submit-field")
+        .addEventListener("click", e => {
+          e.preventDefault();
+          if (!currentCoords) return;
+
+          const form = document.getElementById("plot-form");
+          const data = new FormData(form);
+          console.log(data)
+          data.append("sw_lat", currentCoords.southwest[0]);
+          data.append("sw_long", currentCoords.southwest[1]);
+          data.append("ne_lat", currentCoords.northeast[0]);
+          data.append("ne_long", currentCoords.northeast[1]);
+          data.append("polygon_path", JSON.stringify(currentCoords.polygonPath));
+
+          fetch("/plots", {
+            method: "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            body: data
+          })
+            .then(res => {
+              if (!res.ok) throw new Error(res.status);
+              return res.json();
+            })
+            .then(json => {
+              document.getElementById("save-modal").style.display = "none";
+              window.location.reload();
+            })
+            .catch(err => {
+              console.error(err);
+            });
+        });
+
+      initAccordion();
+    }
+
+    // Initialize map when page loads
+    window.onload = function() {
+      // Give Google Maps a moment to load
+      setTimeout(() => {
+        if (typeof google !== 'undefined' && google.maps) {
+          initMap();
+        } else {
+          handleMapError();
+        }
+      }, 1000);
+    };
+  </script>
+
+  <script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+  
+</html>

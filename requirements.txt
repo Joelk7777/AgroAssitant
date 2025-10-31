@@ -1,0 +1,9 @@
+flask
+matplotlib
+pillow
+geopy
+requests
+pyyaml
+firebase-admin
+openai
+gunicorn

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <title>AgroAssist - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        {% include 'navbar.html' %}
+
+        <main>
+            <div class="dashboard-header">
+                <div>
+                    <h1>Hi, Farmer 👋</h1>
+                    <p>Welcome back to your farm dashboard</p>
+                </div>
+            </div>
+
+            <!-- Top Summary Cards -->
+            <div class="analyse">
+                <div class="moisture">
+                    <div class="status">
+                        <div class="info">
+                            <h3>Soil Moisture</h3>
+                            <h1>{{ soil_moisture }}%</h1>
+                        </div>
+                        <div class="progresss">
+                            <svg>
+                                <circle cx="38" cy="38" r="36"></circle>
+                            </svg>
+                            <div class="circle-icon">
+                                <span class="material-icons-sharp">water_drop</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="temperature">
+                    <div class="status">
+                        <div class="info">
+                            <h3>Soil Temperature</h3>
+                            <h1>{{ soil_temperature }}°C</h1>
+                        </div>
+                        <div class="progresss">
+                            <svg>
+                                <circle cx="38" cy="38" r="36"></circle>
+                            </svg>
+                            <div class="circle-icon">
+                                <span class="material-icons-sharp">thermostat</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="uv-index">
+                    <div class="status">
+                        <div class="info">
+                            <h3>UV Index</h3>
+                            <h1>{{ daily_averages[0]['UV'] }}</h1>
+                        </div>
+                        <div class="progresss">
+                            <svg>
+                                <circle cx="38" cy="38" r="36"></circle>
+                            </svg>
+                            <div class="circle-icon">
+                                <span class="material-icons-sharp">light_mode</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <!-- Soil Conditions Line Graph -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2>Soil Conditions</h2>
+                        <button class="today-btn">Today</button>
+                    </div>
+                    <canvas id="soilConditionsChart"></canvas>
+                </div>
+
+                <!-- AI Chat Assistant Box -->
+                <div class="chart-card ai-chat-box">
+                    <div class="ai-icon-large">💬</div>
+                    <h2>Have Questions?</h2>
+                    <p>Chat with our AI assistant to get expert advice on your plants, farming tips, and more.</p>
+                    <a href="/chatbot" class="start-chat-btn">Talk with AI</a>
+                </div>
+            </div>
+
+            <!-- My Plants Section -->
+            <div class="my-plants-card">
+                <div class="plant-card-header">
+                    <h2>My Plants</h2>
+                    <a href="/crops/show-crops" class="add-plant-btn">
+                        <span class="material-icons-sharp">add</span> Add Plant
+                    </a>
+                </div>
+                <div class="plant-list">
+                    {% if plants %}
+                    {% for plant in plants %}
+                    <div class="plant-item">
+                        {% if plant['image_url'] %}
+                        <img src="{{ plant['image_url'] }}" alt="{{ plant['common_name'] }}" />
+                        {% else %}
+                        <div class="plant-icon-placeholder">🌱</div>
+                        {% endif %}
+                        <div class="plant-details">
+                            <h3>{{ plant['common_name'] }}</h3>
+                            <p>{{ plant['scientific_name'] }}</p>
+                            <span class="plant-status healthy">Healthy</span>
+                        </div>
+                        <div class="plant-health">
+                            <span class="health-percentage">{{ plant.get('growth_score', 90) }}%</span>
+                            <p>Health</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="no-plants">
+                        <p>No plants yet! <a href="/crops/show-crops">Add plants</a></p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Weather Forecast Row -->
+            <div class="weather-forecast-section">
+                <div class="weather-card">
+                    <h2>3-Day Weather Forecast</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Temperature (°C)</th>
+                                <th>Cloud Cover (%)</th>
+                                <th>Precipitation (in)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day in daily_averages %}
+                            <tr>
+                                <td>{{ day.date }}</td>
+                                <td class="danger">{{ day.averageTemperature }}</td>
+                                <td>{{ day.averageCloud }}%</td>
+                                <td class="primary">{{ day.averagePrecip }}"</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <div class="right-section">
+            <div class="nav">
+                <button id="menu-btn">
+                    <span class="material-icons-sharp">menu</span>
+                </button>
+                <div class="dark-mode">
+                    <span class="material-icons-sharp active">light_mode</span>
+                    <span class="material-icons-sharp">dark_mode</span>
+                </div>
+                <div class="profile">
+                    <div class="info">
+                        <p>Hey, <b>{{ username }}</b></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Reminders Card -->
+            <div class="reminders-section">
+                <div class="reminder-header">
+                    <h2>Upcoming Reminders</h2>
+                    <a href="/calendar" class="view-all-btn">View All</a>
+                </div>
+                <div class="reminder-list">
+                    {% if upcoming_reminders %}
+                    {% for reminder in upcoming_reminders %}
+                    <div class="reminder-item">
+                        <div class="reminder-icon">
+                            <span class="material-icons-sharp">calendar_today</span>
+                        </div>
+                        <div class="reminder-content">
+                            <h4>{{ reminder.get('type', 'Task') }}</h4>
+                            <p>{{ reminder.get('plot', 'Plot') }}</p>
+                            <small>{{ reminder.get('date', '') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="no-reminders">
+                        <p>No upcoming reminders.<br><a href="/calendar">Add reminders</a></p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Add Crops Card -->
+            <div class="crops">
+                <div class="notification add-crops">
+                    <div>
+                        <span class="material-icons-sharp">add</span>
+                        <h3><a href="/crops/show-crops">Add Crops</a></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='index.js') }}"></script>
+    <script>
+        // Update circle progress indicators
+        function updateCircleProgress(selector, value, max = 100) {
+            const circle = document.querySelector(selector);
+            if (circle) {
+                const offset = 200 - (value / max) * 200;
+                circle.style.strokeDashoffset = offset;
+            }
+        }
+
+        // Initialize Soil Conditions Line Chart
+        function initSoilConditionsChart() {
+            const ctx = document.getElementById('soilConditionsChart').getContext('2d');
+            
+            const labels = {{ hourly_data | tojson | safe }}.map(h => {
+                const date = new Date(h.time);
+                return date.toLocaleTimeString('en-US', { hour: 'numeric', hour12: true });
+            });
+            
+            const moistureData = {{ hourly_data | tojson | safe }}.map(h => h.soilMoisture);
+            const tempData = {{ hourly_data | tojson | safe }}.map(h => h.soilTemperature);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Moisture (%)',
+                        data: moistureData,
+                        borderColor: '#7FB414',
+                        backgroundColor: 'rgba(127, 180, 20, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Temperature (°C)',
+                        data: tempData,
+                        borderColor: '#C0392B',
+                        backgroundColor: 'rgba(192, 57, 43, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            max: 80
+                        }
+                    }
+                }
+            });
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update circle progress indicators
+            updateCircleProgress('.moisture svg circle', {{ soil_moisture }}, 100);
+            updateCircleProgress('.temperature svg circle', {{ soil_temperature }}, 40);
+            updateCircleProgress('.uv-index svg circle', {{ daily_averages[0]['UV'] }}, 11);
+
+            // Initialize charts
+            initSoilConditionsChart();
+        });
+    </script>
+
+    <style>
+        /* Dashboard Header */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            margin-left: 1.5rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--color-dark-variant);
+            font-size: 0.9rem;
+        }
+
+        /* Main content sections alignment */
+        .analyse {
+            margin-left: 1.5rem;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.8rem;
+            margin-top: 1.8rem;
+            margin-left: 1.5rem;
+        }
+
+        .chart-card {
+            background-color: var(--color-white);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            box-shadow: none;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .today-btn {
+            background-color: var(--color-light);
+            color: var(--color-primary);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius-1);
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        #soilConditionsChart {
+            height: 250px !important;
+        }
+
+        /* AI Chat Box Styling */
+        .ai-chat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 300px;
+        }
+
+        .ai-icon-large {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .ai-chat-box h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--color-dark);
+        }
+
+        .ai-chat-box p {
+            font-size: 0.95rem;
+            color: var(--color-dark-variant);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            max-width: 300px;
+        }
+
+        /* My Plants Card */
+        .my-plants-card {
+            background-color: var(--color-white);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            margin-top: 1.8rem;
+            margin-left: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .my-plants-card:hover {
+            box-shadow: none;
+        }
+
+        .plant-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .plant-card-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .add-plant-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--color-primary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius-2);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .add-plant-btn:hover {
+            background-color: #5a8a3e;
+        }
+
+        .plant-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .plant-item {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 1.3rem;
+            background-color: var(--color-light);
+            border-radius: var(--border-radius-2);
+            transition: all 0.3s ease;
+        }
+
+        .plant-item:hover {
+            background-color: rgba(192, 219, 168, 0.3);
+        }
+
+        .plant-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .plant-icon-placeholder {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--color-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .plant-details {
+            flex: 1;
+        }
+
+        .plant-details h3 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .plant-details p {
+            font-size: 0.8rem;
+            color: var(--color-dark-variant);
+        }
+
+        .plant-status {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            margin-top: 0.3rem;
+        }
+
+        .plant-status.healthy {
+            background-color: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .plant-status.growing {
+            background-color: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .plant-health {
+            text-align: center;
+        }
+
+        .health-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .plant-health p {
+            font-size: 0.75rem;
+            color: var(--color-dark-variant);
+        }
+
+        .no-plants, .no-reminders {
+            text-align: center;
+            padding: 2.5rem 2rem;
+            color: var(--color-dark-variant);
+        }
+
+        /* Weather Forecast Section */
+        .weather-forecast-section {
+            margin-top: 1.8rem;
+            margin-left: 1.5rem;
+        }
+
+        .weather-card {
+            background-color: var(--color-white);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .weather-card:hover {
+            box-shadow: none;
+        }
+
+        .weather-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .weather-card table {
+            width: 100%;
+        }
+
+        .weather-card table thead th {
+            text-align: left;
+            padding: 1rem 0.8rem;
+            border-bottom: 2px solid var(--color-light);
+            font-size: 0.85rem;
+            color: var(--color-dark-variant);
+            font-weight: 600;
+        }
+
+        .weather-card table tbody td {
+            padding: 1.2rem 0.8rem;
+            border-bottom: 1px solid var(--color-light);
+            font-size: 0.9rem;
+        }
+
+        .weather-card table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Reminders Section in Right Sidebar */
+        .reminders-section {
+            background-color: var(--color-white);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            margin-top: 4rem;
+            transition: all 0.3s ease;
+        }
+
+        .reminders-section:hover {
+            box-shadow: none;
+        }
+
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .reminder-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .view-all-btn {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .reminder-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 1.3rem;
+            background-color: var(--color-light);
+            border-radius: var(--border-radius-2);
+            transition: all 0.3s ease;
+        }
+
+        .reminder-item:hover {
+            background-color: rgba(192, 219, 168, 0.3);
+        }
+
+        .reminder-icon {
+            width: 52px;
+            height: 52px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .reminder-icon span {
+            font-size: 1.5rem;
+        }
+
+        .reminder-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .reminder-content h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .reminder-content p {
+            font-size: 0.85rem;
+            color: var(--color-dark-variant);
+            margin-bottom: 0.4rem;
+        }
+
+        .reminder-content small {
+            font-size: 0.8rem;
+            color: var(--color-info-dark);
+        }
+
+        .start-chat-btn {
+            display: inline-block;
+            background-color: var(--color-primary);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: var(--border-radius-2);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .start-chat-btn:hover {
+            background-color: #5a8a3e;
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 1200px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</body>
+
+</html>

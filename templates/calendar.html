@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet" />
+  <!-- Evo Calendar Base CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/evo-calendar@1.1.2/evo-calendar/css/evo-calendar.min.css" />
+
+  <!-- Midnight Blue Theme CSS (MUST BE INCLUDED)
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/evo-calendar@1.1.2/evo-calendar/css/evo-calendar.midnight-blue.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/evo-calendar@1.1.2/evo-calendar/css/evo-calendar.royal-navy.min.css" /> -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='lightCalendar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles2.css') }}">
+
+  
+  <title>AgroAssisstant</title>
+  
+  
+
+  <div class="container">
+    {% include 'navbar.html' %}
+
+    <main>
+        <h1 style="padding-bottom: 20px;">Schedule</h1>
+        <div class="visits">
+            <div class="status">
+                
+                <div id="calendar" class="sidebar-hide"></div>
+
+                
+            </div>
+        </div>
+        
+    </main>
+
+    <div class="right-section">
+        <div class="nav">
+            <button id="menu-btn">
+                <span class="material-icons-sharp">
+                    menu
+                </span>
+            </button>
+            <div class="dark-mode">
+                <span class="material-icons-sharp active">
+                    light_mode
+                </span>
+                <span class="material-icons-sharp">
+                    dark_mode
+                </span>
+            </div>
+            <div class="profile">
+                <div class="info">
+                    <p>Hey, <b>{{ username }}</b></p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="reminders">
+            <div class="notification add-reminder" id="AI-btn">
+                <div>
+                    <span class="material-icons-sharp">
+                        auto_awesome
+                    </span>
+                    <h3>AI Schedule</h3>
+                </div>
+                <div class="loading-spinner" style="display: none;">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            
+        
+            <div class="notification add-reminder" id="new-irrigation-btn">
+                <div>
+                    <span class="material-icons-sharp">
+                        add
+                    </span>
+                    <h3>Add Event</h3>
+                </div>
+            </div>
+            <div class="notification add-reminder" id="clear-events-btn">
+                <div>
+                    <span class="material-icons-sharp">
+                        delete
+                    </span>
+                    <h3>Clear Events</h3>
+                </div>
+            </div>
+        
+            <div class="notification add-reminder form-container" id="irrigation-form">
+                <form id="irrigation-form-data">
+                    <label for="event-date">Date</label>
+                    <input type="date" id="event-date" required>
+
+                    <div class="form-group">
+                      <label for="event-type">Type</label>
+                      <select id="event-type" required>
+                        <option value="">Select Type</option>
+                        <option value="Irrigate">Irrigate</option>
+                        <option value="Harvest">Harvest</option>
+                        <option value="Plant">Plant</option>
+                        <option value="Checkup">Checkup</option>
+                        <option value="Prune">Prune</option>
+                        <option value="Fertilize">Fertilize</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+
+                    <!-- Plant dropdown (inserted after Type field) -->
+                    <div class="form-group">
+                      <label for="event-plant">Plot</label>
+                      <select id="event-plant">
+                        <option value="">Select Plot</option>
+                        
+                        <!-- Options can be populated dynamically -->
+                      </select>
+                    </div>
+
+                    <!-- Conditional fields -->
+                    <div id="irrigation-fields" style="display: none;">
+                      <label for="event-inches">Inches</label>
+                      <input type="number" id="event-inches" min="0" step="0.01">
+                    </div>
+
+                    <div id="fertilize-fields" style="display: none;">
+                      <label for="event-lbs">Amount (lbs)</label>
+                      <input type="number" id="event-lbs" min="0" step="0.01">
+                      
+                      <label for="event-npk">NPK Ratio</label>
+                      <input type="text" id="event-npk" pattern="^\d{1,2}-\d{1,2}-\d{1,2}$" placeholder="e.g. 10-10-10">
+                    </div>
+
+                    <div id="harvest-fields" style="display: none;">
+                      <label for="event-expected-yield">Yield (lbs)</label>
+                      <input type="number" id="event-expected-yield" min="0" step="0.01">
+                    </div>
+
+                    <input type="text" id="custom-event-type" placeholder="Enter custom type" style="display: none; margin-top: 0.5rem;" />
+
+                    <label for="event-description" style="display:block;">Description</label>
+                    <input type="text" id="event-description" required>
+
+                    <button type="submit" class="save-btn" id="save-irr-btn">Save</button>
+                </form>
+            </div>
+          
+            </div>
+        </div>
+
+    </div>
+</div>
+
+  
+<script src="{{ url_for('static', filename='index.js') }}"></script>
+
+
+  <!-- jQuery (required) -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.4.1/dist/jquery.min.js"></script>
+
+  <!-- Evo Calendar JS -->
+  <script src="https://cdn.jsdelivr.net/npm/evo-calendar@1.1.2/evo-calendar/js/evo-calendar.min.js"></script>
+
+  <script>
+
+    function formatDesc(type, plant, inches, fert, npk, yield, notes) {
+        if (type === 'Irrigate') {
+            return `Plot: ${plant}<br>Inches: ${inches}` + (notes ? `<br>${notes}` : '');
+        } else if (type === 'Fertilize') {
+            return `Plot: ${plant}<br>Amount (lbs): ${fert}<br>NPK: ${npk}` + (notes ? `<br>${notes}` : '');
+        } else if (type === 'Harvest') {
+            return `Plot: ${plant}<br>Yield (lbs): ${yield}` + (notes ? `<br>${notes}` : '');
+        } else {
+            return `Plot: ${plant}` + (notes ? `<br>${notes}` : '');
+        }
+    }
+
+    const colors = {
+        Harvest: '#f4e3a3',     // soft yellow
+        Irrigate: '#a3c8f4',    // soft blue
+        Plant: '#b6e2b6',       // soft green
+        Checkup: '#cbb4df',     // soft purple
+        Prune: '#f1c296',       // soft orange
+        Fertilize: '#c5b09b',   // soft brown
+        Other: '#d3d3d3'        // soft gray
+    }
+
+    $(document).ready(function() {
+      console.log('Document ready');
+      $("#calendar").evoCalendar({
+        // theme: "Royal Navy",
+        
+      });
+      console.log('Calendar initialized');
+      
+      console.log('Attempting to fetch schedule...');
+      fetch('/api/get_schedule')
+          .then(response => response.json())
+        .then(data => {
+            console.log('Data received:', data);
+            const schedule = data.schedule;
+            const plots = data.plots;
+        
+            schedule.forEach(event => {
+            $("#calendar").evoCalendar('addCalendarEvent', [
+                    {
+                        id: Math.random().toString(36).substr(2, 9),
+                        name: event.type,
+                        date: new Date(new Date(event.date).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                        color: colors[event.type],
+                        description: formatDesc(event.type, event.plot, event.inches, event.fert, event.npk, event.yield, event.notes)
+                    }
+                ]);
+            });   
+            
+            const plotSelect = document.getElementById('event-plant')
+            Object.values(plots).forEach(plot => {
+                const option = document.createElement('option');
+                option.value = plot.plot_name;
+                option.textContent = plot.plot_name;
+                plotSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error fetching crop data:', error);
+        });
+
+        
+    });
+    
+  </script>
+
+  <script>
+    // Event type dropdown and custom input logic, plus conditional fields
+    document.addEventListener('DOMContentLoaded', function() {
+      const eventTypeSelect = document.getElementById('event-type');
+      const customEventInput = document.getElementById('custom-event-type');
+      const irrigationFields = document.getElementById('irrigation-fields');
+      const fertilizeFields = document.getElementById('fertilize-fields');
+      const harvestField = document.getElementById('harvest-fields');
+      if (eventTypeSelect && customEventInput) {
+        eventTypeSelect.addEventListener('change', () => {
+          const value = eventTypeSelect.value;
+          customEventInput.style.display = value === 'Other' ? 'block' : 'none';
+          customEventInput.required = value === 'Other';
+
+          irrigationFields.style.display = value === 'Irrigate' ? 'block' : 'none';
+          fertilizeFields.style.display = value === 'Fertilize' ? 'block' : 'none';
+          harvestField.style.display = value === 'Harvest' ? 'block' : 'none';
+        });
+      }
+    });
+  </script>
+
+<script>
+    const addBtn = document.getElementById('new-irrigation-btn');
+    const form = document.getElementById('irrigation-form');
+    const saveBtn = document.getElementById('save-irr-btn');
+    const AIBtn = document.getElementById('AI-btn')
+  
+    addBtn.addEventListener('click', () => {
+      addBtn.style.display = 'none';
+      form.style.display = 'block';
+    });
+  
+    saveBtn.addEventListener('click', (e) => {
+      e.preventDefault(); // prevent actual form submission
+        const date = document.getElementById('event-date').value;
+        const type = document.getElementById('event-type').value;
+        const customType = document.getElementById('custom-event-type').value;
+        const notes = document.getElementById('event-description').value;
+        const plant = document.getElementById('event-plant').value;
+        const inches = document.getElementById('event-inches').value;
+        const fert = document.getElementById('event-lbs').value;
+        const npk = document.getElementById('event-npk').value;
+        const yield = document.getElementById('event-expected-yield').value;
+
+        const description = formatDesc(type, plant, inches, fert, npk, yield, notes);
+
+        $("#calendar").evoCalendar('addCalendarEvent', [
+            {
+                id: Math.random().toString(36).substr(2, 9),
+                name: type === 'Other' ? customType: type,
+                date: date,
+                color: colors[type],
+                description: description
+            }
+        ]);
+
+        fetch('/api/add_event', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                type: type === 'Other' ? customType: type,
+                date: date,
+                notes: notes,
+                plant: plant,
+                inches: inches,
+                fert: fert,
+                npk: npk,
+                yield: yield
+            }), 
+        })
+      // Here you might process form data...
+  
+      form.style.display = 'none';
+        addBtn.style.display = 'block';
+    });
+
+    AIBtn.addEventListener('click', (e) => {
+        const button = e.currentTarget;
+        const spinner = button.querySelector('.loading-spinner');
+        
+        // Show loading state
+        button.classList.add('loading');
+        spinner.style.display = 'flex';
+        
+        fetch('/api/AI_schedule')
+        .then(response => response.json())
+        .then(data => {
+            console.log('yoyoyo');
+            console.log(data)
+        
+            data.forEach(event => {
+                $("#calendar").evoCalendar('addCalendarEvent', [
+                    {
+                        id: Math.random().toString(36).substr(2, 9),
+                        name: event.type,
+                        date: new Date(new Date(event.date).getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                        color: colors[event.type],
+                        description: formatDesc(event.type, event.plot, event.inches, event.fert, event.npk, event.yield, event.notes)
+                    }
+                ]);
+            });     
+        })
+        .catch(error => {
+            console.error('Error fetching crop data:', error);
+        })
+        .finally(() => {
+            // Hide loading state
+            button.classList.remove('loading');
+            spinner.style.display = 'none';
+        });
+    });
+
+    // Clear Events button logic
+    const clearBtn = document.getElementById('clear-events-btn');
+    clearBtn.addEventListener('click', () => {
+    fetch('/api/clear_schedule', { method: 'POST' })
+        .then(res => {
+        $("#calendar").evoCalendar('destroy');
+        $("#calendar").evoCalendar();
+        });
+    });
+
+</script>
+
+<style>
+    /* Layout guards to prevent overlap with the right column */
+    main { min-width: 0; }
+    #calendar { max-width: 100%; width: 100%; overflow: hidden; }
+    .evo-calendar, #calendar .calendar-inner { width: 100% !important; min-width: 0; }
+    
+    /* Split calendar and event list into 60% / 40% columns within main */
+    #calendar .calendar-inner { 
+        display: grid !important; 
+        grid-template-columns: 55% 45%; 
+        gap: 1.2rem; 
+        align-items: start;
+    }
+    #calendar .calendar-sidebar, 
+    #calendar .calendar-events { 
+        width: auto !important; 
+        min-width: 0; 
+        max-width: 100%; 
+    }
+    /* Ensure inner calendar columns flex within main area */
+    #calendar .calendar-inner > * { min-width: 0; }
+    #calendar .calendar-table { max-width: 100%; min-width: 0; }
+    #calendar .calendar-events { max-width: 100%; min-width: 0; overflow: auto; }
+    #calendar .event-list { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+
+    /* Prevent weekday header overlap (Fri/Sat) by fixing column widths */
+    #calendar .calendar-table table { table-layout: fixed; width: 100%; }
+    #calendar .calendar-table th,
+    #calendar .calendar-table td { width: calc(100% / 7); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #calendar .calendar-table th.calendar-header-day { padding: 10px !important; text-align: center; }
+    /* Base styles */
+#irrigation-form {
+    display: none;
+  /* max-height: 0; */
+  /* overflow: hidden; */
+  /* transition: max-height 0.4s ease-out, opacity 0.4s ease-out; */
+  /* opacity: 0; */
+}
+
+/* Modern Calendar Day Cell Styling */
+tr.calendar-body .calendar-day .day {
+    border-radius: 12px !important;
+    border: 1px solid rgba(95, 109, 65, 0.2) !important;
+    background-color: var(--color-white) !important;
+    width: 60px !important;
+    height: 52px !important;
+    padding: 10px !important;
+    transition: all 0.2s ease !important;
+}
+
+tr.calendar-body .calendar-day .day:hover {
+    background-color: rgba(192, 219, 168, 0.3) !important;
+    border-color: var(--color-primary) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+tr.calendar-body .calendar-day .day.calendar-today {
+    color: var(--color-white) !important;
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    font-weight: 600 !important;
+}
+
+tr.calendar-body .calendar-day .day.calendar-today:hover {
+    background-color: #5a8a3e !important;
+    border-color: #5a8a3e !important;
+}
+
+tr.calendar-body .calendar-day .day[disabled] {
+    color: rgba(95, 109, 65, 0.3) !important;
+    background-color: transparent !important;
+}
+
+tr.calendar-header .calendar-header-day {
+    padding: 15px !important;
+    font-weight: 600 !important;
+    color: var(--color-dark-variant) !important;
+}
+
+tr.calendar-body .calendar-day {
+    padding: 8px !important;
+}
+
+th[colspan="7"] {
+    padding: 20px 0 !important;
+    font-size: 24px !important;
+}
+
+.calendar-inner .calendar-table {
+    border-spacing: 8px !important;
+}
+
+/* Calendar container improvements */
+.calendar-inner {
+    padding: 30px !important;
+    background-color: var(--color-background) !important;
+}
+
+/* === Custom Evo Calendar Overrides === */
+/* Increase height of the calendar */
+/* #calendar, */
+.calendar-table { height: 550px; }
+
+/* Override Evo Calendar primary blue theme with green */
+.evo-calendar {
+  /* --calendar-primary-color: #388e3c; */
+  /* --calendar-bg-color: #ffffff; */
+  --box-shadow: 0 2rem 3rem rgba(192, 219, 168, 0.18);
+}
+
+
+
+
+    .user-profile {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 2rem;
+        background-color: #388e3c;
+    }
+    
+    .logo {
+        text-align: center;
+        width: 100%;
+        max-width: 350px; 
+    }
+    
+    .logo img {
+        width: 80px; 
+        margin-bottom: 1rem;
+    }
+    
+    .logo h3 {
+        font-size: 1.2rem; 
+        color: #388e3c;
+        margin-bottom: 1rem; 
+    }
+    
+    .logo input {
+        width: 100%;
+        padding: 0.6rem; 
+        margin: 0.4rem 0;
+        border: 2px solid #388e3c;
+        border-radius: 6px; 
+        font-size: 0.9rem; 
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    
+    .logo input::placeholder {
+        color: #388e3c;
+        font-style: italic;
+    }
+    
+    .logo input:hover {
+        border-color: #66bb6a;
+    }
+    
+    .selector-container {
+        display: flex;
+        align-items: center;
+        gap: 10px; 
+    }
+    
+    #crop-selector {
+        padding: 10px;
+        font-size: 16px;
+        border: 2px solid #ccc;
+        border-radius: 5px;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    
+    #crop-selector:hover,
+    #crop-selector:focus {
+        border-color: #4CAF50;
+    }
+    
+    .logo input:focus {
+        border-color: #4caf50;
+        box-shadow: 0 0 8px rgba(76, 175, 80, 0.4);
+    }
+    
+    .logo label {
+        display: block;
+        font-size: 0.9rem; 
+        color: #388e3c;
+        margin-bottom: 0.3rem; 
+        text-align: left;
+    }
+    
+    .update-btn {
+        padding: 0.8rem 1.6rem;
+        background-color: #388e3c;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1rem;
+        margin-top: 1rem;
+        display: none; 
+    }
+    
+    .update-btn:hover {
+        background-color: #66bb6a;
+    }
+    
+    .water-output-rate,
+    .field-area,
+    .avg-crop-density {
+        margin-bottom: 0.8rem; 
+    }
+    
+    @media screen and (max-width: 600px) {
+        .logo {
+            max-width: 90%;
+            padding: 1.5rem;
+        }
+    
+        .logo h3 {
+            font-size: 1rem;
+        }
+    
+        .logo input {
+            font-size: 0.85rem;
+        }
+    
+        .update-btn {
+            padding: 0.5rem 1rem; 
+        }
+    }
+    
+    .add-reminder {
+        cursor: pointer;
+        padding: 1rem;
+        background-color: #388e3c;
+        color: white;
+        border-radius: 8px;
+        margin: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .add-reminder:hover {
+        background-color: #66bb6a;
+    }
+/* 
+    #clear-events-btn:hover {
+        background-color: #e53935 !important;
+    } */
+    
+    .add-reminder h3 {
+        margin: 0;
+    }
+    
+    .form-container {
+        background-color: #f1f1f1;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .form-container input {
+        width: 100%;
+        padding: 0.8rem;
+        margin: 0.5rem 0;
+        border-radius: 6px;
+        border: 2px solid #388e3c;
+        font-size: 1rem;
+    }
+
+    .form-container select {
+        display: block;
+        width: 100%;
+        padding: 0.8rem;
+        margin: 0.5rem 0;
+        border-radius: 6px;
+        border: 2px solid #388e3c;
+        font-size: 1rem;
+        background-color: white;
+        color: #333;
+    }
+    
+    .form-container button {
+        padding: 0.8rem 2rem;
+        background-color: #388e3c;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+    
+    .form-container button:hover {
+        background-color: #66bb6a;
+    }
+    
+    .notification {
+        background-color: #e0f7fa;
+        margin-top: 1rem;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+    }
+    
+    .notification .icon {
+        font-size: 2rem;
+        color: #388e3c;
+    }
+    
+    .notification .content {
+        flex-grow: 1;
+        margin-left: 1rem;
+    }
+    
+    .notification .content .info h3 {
+        font-size: 1rem;
+        color: #388e3c;
+        margin: 0;
+    }
+    
+    .notification .content .info small {
+        font-size: 0.9rem;
+        color: #8e8e8e;
+    }
+    
+    .material-icons-sharp {
+        font-size: 1.5rem;
+    }
+    
+    .error-box {
+        background-color: #f44336;
+        color: white;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    }
+    
+    .hidden {
+        display: none;
+    }
+    
+    .close-button {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    /* Loading Spinner Styles */
+    .loading-spinner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(56, 142, 60, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 8px;
+        z-index: 2;
+    }
+
+    .spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid var(--color-white);
+        border-top: 3px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    #AI-btn {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, 
+            var(--color-primary) 0%, 
+            var(--color-success) 50%,
+            var(--color-primary) 100%);
+        background-size: 200% 200%;
+        animation: gradientMove 3s ease infinite;
+        transition: all 0.3s ease;
+    }
+
+    @keyframes gradientMove {
+        0% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    #AI-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(95, 109, 65, 0.3);
+    }
+
+    #AI-btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+        animation: none;
+    }
+
+    #AI-btn .material-icons-sharp,
+    #AI-btn h3 {
+        color: var(--color-white);
+        transition: all 0.3s ease;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    #AI-btn.loading .material-icons-sharp,
+    #AI-btn.loading h3 {
+        opacity: 0.7;
+    }
+
+</style>
+      
+        
+</body>
+
+</html>

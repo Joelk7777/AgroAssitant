@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroAssistant - Welcome to Smart Agriculture</title>
+  <meta name="description" content="Empowering farmers with real-time crop health monitoring, weather data, soil analysis, and AI-powered agricultural insights." />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --purple-flower: #9b59b6;
+      --purple-light: #bb86fc;
+      --purple-petal: #d4a5ff;
+      --purple-dark: #7e3fa9;
+      --green-leaf: #4a7c59;
+      --green-dark: #2d5016;
+      --green-text: #4ade80;
+      --green-text-light: #86efac;
+      --yellow-center: #ffd700;
+      --bg: #0a0f0e;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #0d1a0f 0%, #0a120f 50%, #0a0f0e 100%);
+      overflow-x: hidden;
+      color: #86efac;
+      padding-top: 80px;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 15, 14, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      border-bottom: 1px solid rgba(74, 222, 128, 0.2);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .navbar-logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4ade80, #86efac);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .navbar-buttons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn-signin, .btn-signup {
+      padding: 0.6rem 1.5rem;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      border: 2px solid;
+    }
+
+    .btn-signin {
+      color: rgba(134, 239, 172, 0.9);
+      border-color: rgba(74, 222, 128, 0.5);
+      background: transparent;
+    }
+
+    .btn-signin:hover {
+      background: rgba(74, 222, 128, 0.1);
+      border-color: rgba(74, 222, 128, 0.8);
+      transform: translateY(-2px);
+    }
+
+    .btn-signup {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(135deg, #4ade80, #86efac);
+      box-shadow: 0 4px 15px rgba(74, 222, 128, 0.3);
+    }
+
+    .btn-signup:hover {
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      box-shadow: 0 6px 20px rgba(74, 222, 128, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Welcome Section - First Screen */
+    .welcome-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: linear-gradient(180deg, #0d1a0f 0%, #0a120f 50%, #0a0f0e 100%);
+      padding: 2rem;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .welcome-content {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 1.5s ease;
+    }
+
+    .welcome-fade {
+      opacity: 0;
+      transform: translateY(50px);
+    }
+
+    .welcome-title {
+      font-size: 5.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #4ade80, #86efac, #9b59b6, #bb86fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+      animation: gradient-shift 5s ease infinite;
+      background-size: 200% 200%;
+    }
+
+    .welcome-subtitle {
+      font-size: 1.2rem;
+      color: rgba(134, 239, 172, 0.9);
+      margin-bottom: 3rem;
+      line-height: 1.8;
+      font-weight: 300;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Hero Section with Lotus */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0d1a0f 0%, #0a120f 50%, #0a0f0e 100%);
+      padding: 2rem;
+    }
+
+    /* Water effect */
+    .water-effect {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: 
+        linear-gradient(180deg, transparent 0%, rgba(52, 124, 89, 0.4) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Realistic Lotus Leaves */
+    .lotus-leaves {
+      position: fixed;
+      bottom: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .lotus-leaf {
+      position: absolute;
+      border-radius: 50% 40% 50% 40%;
+      background: linear-gradient(135deg, rgba(74, 124, 89, 0.9) 0%, rgba(45, 80, 22, 0.95) 50%, rgba(34, 60, 16, 0.9) 100%);
+      box-shadow: 
+        0 -10px 40px rgba(0, 0, 0, 0.3),
+        inset 0 30px 60px rgba(74, 124, 89, 0.3),
+        0 5px 20px rgba(45, 80, 22, 0.4);
+      pointer-events: none;
+    }
+
+    .leaf-1 {
+      width: 300px;
+      height: 250px;
+      bottom: 80px;
+      left: 0;
+      transform: rotate(-25deg);
+      animation: float-leaf 4s ease-in-out infinite;
+    }
+
+    .leaf-2 {
+      width: 280px;
+      height: 230px;
+      bottom: 60px;
+      right: 0;
+      transform: rotate(25deg);
+      animation: float-leaf 5s ease-in-out infinite 0.5s;
+    }
+
+    .leaf-3 {
+      width: 240px;
+      height: 200px;
+      bottom: 120px;
+      left: 50%;
+      transform: translateX(-50%) rotate(180deg);
+      opacity: 0.5;
+      animation: float-leaf 6s ease-in-out infinite 1s;
+    }
+
+    @keyframes float-leaf {
+      0%, 100% { 
+        transform: translateY(0px); 
+      }
+      50% { 
+        transform: translateY(-15px); 
+      }
+    }
+
+    .leaf-1 { animation: float-leaf-1 4s ease-in-out infinite; }
+    .leaf-2 { animation: float-leaf-2 5s ease-in-out infinite 0.5s; }
+    .leaf-3 { animation: float-leaf-3 6s ease-in-out infinite 1s; }
+
+    @keyframes float-leaf-1 {
+      0%, 100% { transform: translateY(0) rotate(-25deg); }
+      50% { transform: translateY(-15px) rotate(-23deg); }
+    }
+
+    @keyframes float-leaf-2 {
+      0%, 100% { transform: translateY(0) rotate(25deg); }
+      50% { transform: translateY(-15px) rotate(27deg); }
+    }
+
+    @keyframes float-leaf-3 {
+      0%, 100% { transform: translateY(0) translateX(-50%) rotate(180deg); }
+      50% { transform: translateY(-15px) translateX(-50%) rotate(182deg); }
+    }
+
+    /* Add vein pattern */
+    .lotus-leaf::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 85%;
+      height: 85%;
+      border-radius: inherit;
+      background: 
+        radial-gradient(ellipse, rgba(34, 60, 16, 0.3) 20%, transparent 70%),
+        repeating-linear-gradient(60deg, 
+          transparent 0px, 
+          transparent 20px,
+          rgba(45, 80, 22, 0.1) 20px,
+          rgba(45, 80, 22, 0.1) 22px,
+          transparent 22px,
+          transparent 42px
+        );
+      pointer-events: none;
+    }
+
+    /* Lotus Container - Fixed at center */
+    .lotus-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .lotus-container {
+      position: relative;
+      width: 800px;
+      height: 800px;
+      transition: all 3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      transform: scale(0.8);
+      margin-top: -50px;
+      cursor: grab;
+    }
+
+    .lotus-container:active {
+      cursor: grabbing;
+    }
+
+    .lotus-container.blooming {
+      width: 1200px;
+      height: 1200px;
+      transform: scale(1);
+    }
+
+    .lotus-container.rotating {
+      will-change: transform;
+    }
+
+    /* Flower Center */
+    .flower-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, #ffd700 0%, #ff8c00 50%, #ff6b00 100%);
+      border-radius: 50%;
+      box-shadow: 
+        inset 0 -20px 40px rgba(255, 184, 0, 0.5),
+        0 10px 60px rgba(255, 215, 0, 0.6),
+        0 0 100px rgba(255, 215, 0, 0.4);
+      z-index: 10;
+      animation: glow 4s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: all 0.5s ease;
+      pointer-events: auto;
+    }
+
+    .flower-center:active {
+      cursor: grabbing;
+    }
+
+    .lotus-container:not(.falling):hover .flower-center {
+      transform: translate(-50%, -50%) scale(1.2);
+      box-shadow: 
+        inset 0 -20px 40px rgba(255, 184, 0, 0.5),
+        0 15px 80px rgba(255, 215, 0, 0.8),
+        0 0 120px rgba(255, 215, 0, 0.6);
+    }
+
+    .center-text {
+      font-size: 0.8rem;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      z-index: 11;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .lotus-container.blooming .center-text {
+      opacity: 1;
+    }
+
+    @keyframes glow {
+      0%, 100% { 
+        box-shadow: inset 0 -20px 40px rgba(255, 184, 0, 0.5), 0 10px 60px rgba(255, 215, 0, 0.6), 0 0 100px rgba(255, 215, 0, 0.4); 
+      }
+      50% { 
+        box-shadow: inset 0 -20px 40px rgba(255, 184, 0, 0.5), 0 10px 80px rgba(255, 215, 0, 0.8), 0 0 120px rgba(255, 215, 0, 0.6); 
+      }
+    }
+
+    /* Falling petals animation with natural leaf-like drift */
+    .lotus-container.falling .petal-1 { 
+      animation: fallLeaf1 2.5s ease-out forwards;
+    }
+    .lotus-container.falling .petal-2 { 
+      animation: fallLeaf2 2.7s ease-out forwards;
+    }
+    .lotus-container.falling .petal-3 { 
+      animation: fallLeaf3 2.9s ease-out forwards;
+    }
+    .lotus-container.falling .petal-4 { 
+      animation: fallLeaf4 2.6s ease-out forwards;
+    }
+    .lotus-container.falling .petal-5 { 
+      animation: fallLeaf5 2.8s ease-out forwards;
+    }
+    .lotus-container.falling .petal-6 { 
+      animation: fallLeaf6 3s ease-out forwards;
+    }
+    .lotus-container.falling .petal-7 { 
+      animation: fallLeaf7 2.4s ease-out forwards;
+    }
+    .lotus-container.falling .petal-8 { 
+      animation: fallLeaf8 2.6s ease-out forwards;
+    }
+
+    /* Keyframe animations for natural falling */
+    @keyframes fallLeaf1 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(0deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% + 150px), 30vh) rotate(90deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% + 200px), 60vh) rotate(180deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+    @keyframes fallLeaf2 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(45deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% - 120px), 32vh) rotate(135deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% - 160px), 62vh) rotate(225deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+    @keyframes fallLeaf3 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(90deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% + 180px), 34vh) rotate(170deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% + 220px), 64vh) rotate(270deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+    @keyframes fallLeaf4 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(135deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% - 140px), 36vh) rotate(200deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% - 180px), 66vh) rotate(315deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+    @keyframes fallLeaf5 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(180deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% + 100px), 28vh) rotate(260deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% + 140px), 58vh) rotate(360deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+    @keyframes fallLeaf6 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(225deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% - 160px), 30vh) rotate(315deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% - 200px), 60vh) rotate(405deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+    @keyframes fallLeaf7 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(270deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% + 120px), 32vh) rotate(350deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% + 160px), 62vh) rotate(450deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+    @keyframes fallLeaf8 {
+      0% { 
+        transform: translate(-50%, -100%) rotate(315deg) scale(1.3) translateY(-180px);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      50% { 
+        transform: translate(calc(-50% - 130px), 28vh) rotate(380deg) scale(0.8);
+        opacity: 0.8;
+        filter: blur(5px);
+      }
+      100% { 
+        transform: translate(calc(-50% - 170px), 58vh) rotate(495deg) scale(0.4);
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+
+    /* Petals with Content - More Flower-like */
+    .petal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 220px;
+      height: 160px;
+      border-radius: 60% 70% 50% 65%;
+      transform-origin: center bottom;
+      transition: all 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      opacity: 0.3;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(187, 134, 252, 0.4);
+      box-shadow: 
+        0 0 40px rgba(155, 89, 182, 0.3),
+        inset 10px -10px 30px rgba(231, 202, 255, 0.4),
+        0 -5px 20px rgba(0, 0, 0, 0.1);
+      clip-path: ellipse(65% 50% at center);
+      pointer-events: none;
+      cursor: default;
+    }
+    
+    .petal::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.3) 0%, rgba(255, 182, 193, 0.2) 50%, transparent 70%);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* Content inside petals */
+    .petal-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      transition: opacity 1.5s ease 1s;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .petal-icon {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 0 10px rgba(155, 89, 182, 0.5));
+    }
+
+    .petal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #bb86fc;
+      margin-bottom: 0.3rem;
+      text-shadow: 0 0 20px rgba(155, 89, 182, 0.8);
+    }
+
+    .petal-desc {
+      font-size: 0.75rem;
+      color: rgba(134, 239, 172, 0.9);
+      line-height: 1.3;
+    }
+
+    .lotus-container.blooming .petal-content {
+      opacity: 1;
+    }
+
+    /* Petal Positions & Colors */
+    .petal-1 { 
+      transform: translate(-50%, -100%) rotate(0deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.8), rgba(187, 134, 252, 0.9));
+    }
+    .petal-2 { 
+      transform: translate(-50%, -100%) rotate(45deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(187, 134, 252, 0.8), rgba(212, 165, 255, 0.9));
+    }
+    .petal-3 { 
+      transform: translate(-50%, -100%) rotate(90deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(212, 165, 255, 0.8), rgba(231, 202, 255, 0.9));
+    }
+    .petal-4 { 
+      transform: translate(-50%, -100%) rotate(135deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(231, 202, 255, 0.8), rgba(155, 89, 182, 0.9));
+    }
+    .petal-5 { 
+      transform: translate(-50%, -100%) rotate(180deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(155, 89, 182, 0.8), rgba(187, 134, 252, 0.9));
+    }
+    .petal-6 { 
+      transform: translate(-50%, -100%) rotate(225deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(187, 134, 252, 0.8), rgba(212, 165, 255, 0.9));
+    }
+    .petal-7 { 
+      transform: translate(-50%, -100%) rotate(270deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(212, 165, 255, 0.8), rgba(231, 202, 255, 0.9));
+    }
+    .petal-8 { 
+      transform: translate(-50%, -100%) rotate(315deg) scale(0.4) translateY(50px);
+      background: linear-gradient(135deg, rgba(231, 202, 255, 0.8), rgba(155, 89, 182, 0.9));
+    }
+
+
+    /* Opened state */
+    .lotus-container.blooming .petal-1 { 
+      transform: translate(-50%, -100%) rotate(0deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(155, 89, 182, 0.8);
+      box-shadow: 
+        0 0 60px rgba(155, 89, 182, 0.5),
+        0 -10px 50px rgba(212, 165, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+    .lotus-container.blooming .petal-2 { 
+      transform: translate(-50%, -100%) rotate(45deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(187, 134, 252, 0.8);
+      box-shadow: 
+        0 0 60px rgba(187, 134, 252, 0.5),
+        0 -10px 50px rgba(231, 202, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+    .lotus-container.blooming .petal-3 { 
+      transform: translate(-50%, -100%) rotate(90deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(212, 165, 255, 0.8);
+      box-shadow: 
+        0 0 60px rgba(212, 165, 255, 0.5),
+        0 -10px 50px rgba(241, 215, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+    .lotus-container.blooming .petal-4 { 
+      transform: translate(-50%, -100%) rotate(135deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(231, 202, 255, 0.8);
+      box-shadow: 
+        0 0 60px rgba(231, 202, 255, 0.5),
+        0 -10px 50px rgba(246, 229, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+    .lotus-container.blooming .petal-5 { 
+      transform: translate(-50%, -100%) rotate(180deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(155, 89, 182, 0.8);
+      box-shadow: 
+        0 0 60px rgba(155, 89, 182, 0.5),
+        0 -10px 50px rgba(212, 165, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+    .lotus-container.blooming .petal-6 { 
+      transform: translate(-50%, -100%) rotate(225deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(187, 134, 252, 0.8);
+      box-shadow: 
+        0 0 60px rgba(187, 134, 252, 0.5),
+        0 -10px 50px rgba(231, 202, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+    .lotus-container.blooming .petal-7 { 
+      transform: translate(-50%, -100%) rotate(270deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(212, 165, 255, 0.8);
+      box-shadow: 
+        0 0 60px rgba(212, 165, 255, 0.5),
+        0 -10px 50px rgba(241, 215, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+    .lotus-container.blooming .petal-8 { 
+      transform: translate(-50%, -100%) rotate(315deg) scale(1.3) translateY(-180px); 
+      opacity: 1;
+      border-color: rgba(231, 202, 255, 0.8);
+      box-shadow: 
+        0 0 60px rgba(231, 202, 255, 0.5),
+        0 -10px 50px rgba(246, 229, 255, 0.4),
+        inset 10px -10px 40px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: fixed;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      animation: scrollBounce 2s ease infinite;
+      cursor: pointer;
+    }
+
+    .scroll-indicator.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scroll-indicator span {
+      display: block;
+      width: 30px;
+      height: 50px;
+      border: 2px solid rgba(187, 134, 252, 0.8);
+      border-radius: 25px;
+      position: relative;
+      box-shadow: 0 0 20px rgba(187, 134, 252, 0.5);
+    }
+
+    .scroll-indicator span::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 10px;
+      background: rgba(187, 134, 252, 0.8);
+      border-radius: 3px;
+      animation: mouseScroll 2s ease infinite;
+      box-shadow: 0 0 10px rgba(187, 134, 252, 0.8);
+    }
+
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+
+    @keyframes mouseScroll {
+      0% { top: 10px; opacity: 1; }
+      100% { top: 30px; opacity: 0; }
+    }
+
+    /* Additional Sections */
+    .info-section {
+      min-height: 100vh;
+      padding: 5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+        opacity: 0;
+      transform: translateY(50px);
+      transition: all 1s ease;
+      }
+
+    .info-section.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .info-content {
+      max-width: 1200px;
+      text-align: center;
+    }
+
+    .info-title {
+      font-size: 3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #4ade80, #86efac, #9b59b6, #bb86fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 2rem;
+      text-shadow: 0 0 60px rgba(74, 222, 128, 0.3);
+    }
+
+    .info-text {
+      font-size: 1.3rem;
+      color: rgba(134, 239, 172, 0.9);
+      line-height: 1.8;
+      margin-bottom: 3rem;
+    }
+
+    /* Statistics Section */
+    .stats-section {
+      background: rgba(10, 15, 14, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 4rem 20px;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .stat-item {
+      position: relative;
+    }
+
+    .stat-number {
+      font-size: 3.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #4ade80, #86efac, #9b59b6, #bb86fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 40px rgba(74, 222, 128, 0.5);
+      animation: countUp 2s ease;
+    }
+
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-label {
+      font-size: 1.1rem;
+      color: rgba(134, 239, 172, 0.9);
+      font-weight: 500;
+    }
+
+    .footer {
+      background: rgba(0, 0, 0, 0.5);
+      color: rgba(134, 239, 172, 0.5);
+      text-align: center;
+      padding: 2rem 20px;
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Fade out leaves when scrolling */
+    .lotus-leaves.faded {
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+
+    .water-effect.faded {
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding-top: 70px;
+      }
+
+      .navbar {
+        padding: 0.8rem 1rem;
+      }
+
+      .navbar-logo {
+        font-size: 1.4rem;
+      }
+
+      .navbar-buttons {
+        gap: 0.5rem;
+      }
+
+      .btn-signin, .btn-signup {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+      }
+
+      .welcome-title {
+        font-size: 3rem;
+      }
+
+      .welcome-subtitle {
+        font-size: 1rem;
+      }
+
+      .lotus-container {
+        width: 600px;
+        height: 600px;
+      }
+
+      .lotus-container.blooming {
+        width: 900px;
+        height: 900px;
+      }
+
+      .petal {
+        width: 160px;
+        height: 120px;
+      }
+
+      .petal-icon {
+        font-size: 2rem;
+      }
+
+      .petal-title {
+        font-size: 0.9rem;
+      }
+
+      .petal-desc {
+        font-size: 0.65rem;
+      }
+
+      .info-title {
+        font-size: 2rem;
+      }
+
+      .info-text {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-logo">AgroAssistant</div>
+    <div class="navbar-buttons">
+      <a href="/signup#login" class="btn-signin">Sign In</a>
+      <a href="/signup#signup" class="btn-signup">Sign Up</a>
+    </div>
+  </nav>
+
+  <div class="water-effect"></div>
+  
+  <!-- Lotus Leaves in Background -->
+  <div class="lotus-leaves">
+    <div class="lotus-leaf leaf-1"></div>
+    <div class="lotus-leaf leaf-2"></div>
+    <div class="lotus-leaf leaf-3"></div>
+  </div>
+
+  <!-- Welcome Section -->
+  <section class="welcome-section" id="welcomeSection">
+    <div class="welcome-content" id="welcomeContent">
+      <h1 class="welcome-title">Welcome to AgroAssistant</h1>
+      <p class="welcome-subtitle">
+        Empowering farmers with AI-powered insights for healthier crops and smarter decisions.<br>
+        Scroll down to explore our platform and watch the flower bloom.
+      </p>
+    </div>
+  </section>
+
+  <!-- Hero Section with Lotus -->
+  <section class="hero" id="heroSection" style="min-height: 100vh; padding-top: 4rem;">
+    <div class="lotus-wrapper">
+      <div class="lotus-container" id="lotusContainer">
+        <div class="flower-center">
+          <div class="center-text">Drag to<br>Rotate</div>
+        </div>
+        
+        <!-- Petals with Content -->
+        <div class="petal petal-1" data-href="/crops">
+          <div class="petal-content">
+            <div class="petal-icon">🌱</div>
+            <div class="petal-title">Crop Health</div>
+            <div class="petal-desc">Smart monitoring with AI</div>
+          </div>
+        </div>
+        
+        <div class="petal petal-2" data-href="/dashboard">
+          <div class="petal-content">
+            <div class="petal-icon">📊</div>
+            <div class="petal-title">Dashboard</div>
+            <div class="petal-desc">Real-time analytics</div>
+          </div>
+        </div>
+        
+        <div class="petal petal-3" data-href="/diagnosis">
+          <div class="petal-content">
+            <div class="petal-icon">🔬</div>
+            <div class="petal-title">Diagnosis</div>
+            <div class="petal-desc">AI plant health check</div>
+          </div>
+        </div>
+        
+        <div class="petal petal-4" data-href="/statistics">
+          <div class="petal-content">
+            <div class="petal-icon">📈</div>
+            <div class="petal-title">Statistics</div>
+            <div class="petal-desc">Farm insights</div>
+      </div>
+    </div>
+        
+        <div class="petal petal-5" data-href="/calendar">
+          <div class="petal-content">
+            <div class="petal-icon">📅</div>
+            <div class="petal-title">Calendar</div>
+            <div class="petal-desc">Plan & schedule</div>
+          </div>
+        </div>
+        
+        <div class="petal petal-6" data-href="/plots">
+          <div class="petal-content">
+            <div class="petal-icon">🗺️</div>
+            <div class="petal-title">Plots</div>
+            <div class="petal-desc">Manage farm areas</div>
+          </div>
+        </div>
+        
+        <div class="petal petal-7" data-href="/chatbot">
+          <div class="petal-content">
+            <div class="petal-icon">🤖</div>
+            <div class="petal-title">AI Assistant</div>
+            <div class="petal-desc">Get instant help</div>
+          </div>
+        </div>
+        
+        <div class="petal petal-8" data-href="/profile">
+          <div class="petal-content">
+            <div class="petal-icon">👤</div>
+            <div class="petal-title">Profile</div>
+            <div class="petal-desc">Your settings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-indicator" id="scrollIndicator">
+      <span></span>
+    </div>
+  </section>
+
+  <!-- Info Section -->
+  <section class="info-section" id="infoSection">
+    <div class="info-content">
+      <h2 class="info-title">About Our Platform</h2>
+      <p class="info-text">
+        Experience the future of agriculture with real-time monitoring, weather data, soil analysis, 
+        and intelligent recommendations. Join thousands of farmers using AI to grow smarter.
+      </p>
+      <a href="/signup" class="btn-primary" style="text-decoration: none; display: inline-block;">Get Started</a>
+    </div>
+  </section>
+
+  <!-- Statistics Section -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number">99.5%</div>
+        <div class="stat-label">Accuracy on Test Scenarios</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">AI</div>
+        <div class="stat-label">Chatbot for Farming Questions</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">Maps</div>
+        <div class="stat-label">Interactive Plot Drawing & Acres Calculation</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">Planner</div>
+        <div class="stat-label">Smart Monthly Schedules</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2025 AgroAssistant · Green Tech for the Future</p>
+  </footer>
+
+  <script>
+    const welcomeSection = document.getElementById('welcomeSection');
+    const welcomeContent = document.getElementById('welcomeContent');
+    const heroSection = document.getElementById('heroSection');
+    const lotusContainer = document.getElementById('lotusContainer');
+    const scrollIndicator = document.getElementById('scrollIndicator');
+    const infoSection = document.getElementById('infoSection');
+    const lotusLeaves = document.querySelector('.lotus-leaves');
+    const waterEffect = document.querySelector('.water-effect');
+
+    let hasStartedBloom = false;
+
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      
+      // Fade out welcome section
+      if (scrollY > viewportHeight * 0.3) {
+        welcomeContent.classList.add('welcome-fade');
+      } else {
+        welcomeContent.classList.remove('welcome-fade');
+      }
+
+      // Start blooming when scrolled
+      if (scrollY > viewportHeight * 0.5) {
+        if (!hasStartedBloom) {
+          hasStartedBloom = true;
+          lotusContainer.classList.add('blooming');
+          
+          // Set initial rotation
+          lotusContainer.style.transform = `scale(1) rotate(${currentRotation}deg)`;
+          
+          // Hide scroll indicator
+          setTimeout(() => {
+            scrollIndicator.classList.add('hidden');
+          }, 1500);
+          
+          // Show info section
+          setTimeout(() => {
+            infoSection.classList.add('visible');
+          }, 2500);
+        }
+      }
+
+      // Fade out leaves and water effect when scrolling past hero section
+      if (scrollY > viewportHeight * 1.5) {
+        lotusLeaves.classList.add('faded');
+        waterEffect.classList.add('faded');
+      } else {
+        lotusLeaves.classList.remove('faded');
+        waterEffect.classList.remove('faded');
+      }
+
+      // Make petals fall when scrolling further down
+      if (scrollY > viewportHeight * 2.0) {
+        if (!lotusContainer.classList.contains('falling')) {
+          lotusContainer.classList.add('falling');
+          lotusContainer.classList.remove('blooming');
+          // Preserve rotation when falling
+          const scale = 0.8;
+          lotusContainer.style.transform = `scale(${scale}) rotate(${currentRotation}deg)`;
+        }
+      } else if (scrollY > viewportHeight * 0.5 && hasStartedBloom) {
+        lotusContainer.classList.remove('falling');
+        if (!lotusContainer.classList.contains('blooming')) {
+          lotusContainer.classList.add('blooming');
+        }
+        // Preserve rotation when blooming
+        const scale = 1;
+        lotusContainer.style.transform = `scale(${scale}) rotate(${currentRotation}deg)`;
+      }
+
+      // Parallax effect for info section - slower fade
+      if (scrollY > viewportHeight * 2.2) {
+        const parallaxProgress = (scrollY - viewportHeight * 2.2) / (viewportHeight * 1.5);
+        infoSection.style.opacity = Math.max(0, 1 - parallaxProgress);
+      }
+    });
+
+    // Initial state
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        console.log('Welcome to AgroAssistant! Scroll down to see the lotus bloom.');
+      }, 500);
+    });
+
+    // Scroll on indicator click
+    scrollIndicator.addEventListener('click', () => {
+      const heroTop = heroSection.offsetTop;
+      window.scrollTo({ top: heroTop, behavior: 'smooth' });
+    });
+
+    // Flower Rotation on Drag
+    let isRotating = false;
+    let currentRotation = 0;
+    let lastClientX = 0;
+
+    lotusContainer.addEventListener('mousedown', (e) => {
+      if (lotusContainer.classList.contains('blooming') && !lotusContainer.classList.contains('falling')) {
+        isRotating = true;
+        lastClientX = e.clientX;
+        lotusContainer.style.transition = 'none';
+      }
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (isRotating) {
+        const deltaX = e.clientX - lastClientX;
+        const rotationAmount = deltaX * 0.5; // Adjust sensitivity
+        currentRotation += rotationAmount;
+        
+        // Apply rotation to the container
+        const scale = lotusContainer.classList.contains('blooming') ? 1 : 0.8;
+        lotusContainer.style.transform = `scale(${scale}) rotate(${currentRotation}deg)`;
+        
+        lastClientX = e.clientX;
+      }
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (isRotating) {
+        isRotating = false;
+        lotusContainer.style.transition = 'all 0.3s ease';
+      }
+    });
+
+    // Touch support for mobile
+    lotusContainer.addEventListener('touchstart', (e) => {
+      if (lotusContainer.classList.contains('blooming') && !lotusContainer.classList.contains('falling')) {
+        isRotating = true;
+        lastClientX = e.touches[0].clientX;
+        lotusContainer.style.transition = 'none';
+      }
+    });
+
+    document.addEventListener('touchmove', (e) => {
+      if (isRotating) {
+        e.preventDefault();
+        const deltaX = e.touches[0].clientX - lastClientX;
+        const rotationAmount = deltaX * 0.5;
+        currentRotation += rotationAmount;
+        
+        const scale = lotusContainer.classList.contains('blooming') ? 1 : 0.8;
+        lotusContainer.style.transform = `scale(${scale}) rotate(${currentRotation}deg)`;
+        
+        lastClientX = e.touches[0].clientX;
+      }
+    });
+
+    document.addEventListener('touchend', () => {
+      if (isRotating) {
+        isRotating = false;
+        lotusContainer.style.transition = 'all 0.3s ease';
+      }
+    });
+
+    // Statistics Counter Animation
+    function animateCounter(element, target, duration = 2000) {
+      const start = 0;
+      const increment = target / (duration / 16);
+      let current = start;
+
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          element.textContent = target === 10000 ? '10K+' : target === 50000 ? '50K+' : '99.5%';
+          clearInterval(timer);
+        } else {
+          if (target === 10000) {
+            element.textContent = Math.floor(current / 1000) + 'K+';
+          } else if (target === 50000) {
+            element.textContent = Math.floor(current / 1000) + 'K+';
+          } else {
+            element.textContent = current.toFixed(1) + '%';
+          }
+        }
+      }, 16);
+    }
+
+    // Observe statistics section
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
+          entry.target.classList.add('animated');
+          const statNumbers = entry.target.querySelectorAll('.stat-number');
+          statNumbers.forEach(stat => {
+            const target = parseFloat(stat.getAttribute('data-target'));
+            if (target && !stat.classList.contains('counted')) {
+              stat.classList.add('counted');
+              animateCounter(stat, target);
+            }
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stats-section').forEach(section => {
+      statsObserver.observe(section);
+    });
+  </script>
+</body>
+</html>

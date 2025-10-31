@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroAssisstant Diagnosis</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+  <style>
+    body:has(.plant-diagnosis-section) .container {
+      width: 99% !important;
+      max-width: none !important;
+    }
+
+    main {
+      width: 100% !important;
+      max-width: none !important;
+    }
+
+    .plant-diagnosis-section {
+      width: 100%;
+      max-width: none;
+      margin: 2rem 0.5rem 2rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagnosis-layout {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: none;
+    }
+
+    .diagnosis-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .diagnosis-info {
+      background-color: var(--color-white);
+      border-radius: var(--card-border-radius);
+      padding: var(--card-padding);
+      box-shadow: var(--box-shadow);
+      position: sticky;
+      top: 6rem;
+      max-height: calc(100vh - 8rem);
+      overflow-y: auto;
+    }
+
+    .upload-image-container,
+    .diagnosis-box {
+      width: 100%;
+      background-color: var(--form-background);
+      border-radius: 1rem;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .upload-image-container {
+      background-color: var(--form-background);
+      width: 100%;
+      min-height: 450px;
+      height: 55vh;
+      border-radius: 1rem;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .upload-image-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 1rem;
+    }
+
+    .upload-btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background-color: var(--color-success);
+      color: var(--color-white);
+      border-radius: 0.3rem;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+
+    .upload-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    #file-upload {
+      display: none;
+    }
+
+    .diagnosis-box h2 {
+      margin-bottom: 0.4rem;
+      color: var(--color-dark);
+    }
+    .accordion-item {
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #f7f7f7;
+    }
+    .accordion-header {
+      padding: 0.8rem;
+      background-color: #e0e0e0;
+      transition: background-color 0.3s ease;
+    }
+    .accordion-header:hover {
+      background-color: #d0d0d0;
+    }
+    .accordion-content {
+      padding: 0.8rem;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .accordion-item {
+      background-color: var(--color-background);
+    }
+
+    .info-card {
+      margin-bottom: 1.5rem;
+    }
+
+    .info-card h3 {
+      color: var(--color-primary);
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-card ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .info-card ul li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      color: var(--color-dark-variant);
+      line-height: 1.6;
+    }
+
+    .info-card ul li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--color-success);
+      font-weight: bold;
+    }
+
+    .tips-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .tip-item {
+      background-color: var(--color-light);
+      padding: 0.8rem;
+      border-radius: 0.5rem;
+      border-left: 4px solid var(--color-primary);
+    }
+
+    .tip-item strong {
+      color: var(--color-primary);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .tip-item p {
+      margin: 0;
+      color: var(--color-dark-variant);
+      line-height: 1.5;
+    }
+
+    @media screen and (max-width: 1200px) {
+      .diagnosis-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .diagnosis-info {
+        position: relative;
+        top: auto;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    {% include 'navbar.html' %}
+
+    <main>
+      <h1 style="margin-left: 0.5rem;">Diagnosis</h1>
+      <div class="plant-diagnosis-section">
+        <div class="diagnosis-layout">
+          <!-- Main Content Area -->
+          <div class="diagnosis-main">
+            <div class="upload-image-container">
+              {% if image_url %}
+                <img src="{{ image_url }}" alt="Uploaded Plant Image" style="max-width: 100%; height: auto; border-radius: 10px;">
+              {% else %}
+                <p>Your uploaded plant image will appear here.</p>
+              {% endif %}
+            </div>
+            
+            <form action="/diagnosis" method="post" enctype="multipart/form-data">
+              <label for="file-upload" class="upload-btn">Upload Picture</label>
+              <input id="file-upload" name="plant" type="file" accept="image/*" required />
+              <input type="submit" class="upload-btn" value="Diagnose">
+            </form>
+            
+            <div class="diagnosis-box">
+              <h2 style="text-align: center; font-weight: bold; color: var(--color-primary);">Diagnosis</h2>
+              {% if disease %}
+              <h3 style="color: var(--color-success); font-size: 28px;">🌿 {{ disease }}</h3>
+              <p style="color: var(--color-dark);"><strong>Description:</strong> {{ description }}</p>
+              
+              <div class="treatment-section">
+                <div class="accordion">
+                  {% if bio_treatment %}
+                  <details class="accordion-item">
+                    <summary class="accordion-header" style="background-color: var(--color-success); color: var(--color-white);">✅ Biological Treatment</summary>
+                    <div class="accordion-content">
+                      <ul>{% for tip in bio_treatment %}<li>🪴 {{ tip }}</li>{% endfor %}</ul>
+                    </div>
+                  </details>
+                  {% endif %}
+                  
+                  {% if chem_treatment %}
+                  <details class="accordion-item">
+                    <summary class="accordion-header" style="background-color: var(--color-danger); color: var(--color-white);">💊 Chemical Treatment</summary>
+                    <div class="accordion-content">
+                      <ul>{% for tip in chem_treatment %}<li>💉 {{ tip }}</li>{% endfor %}</ul>
+                    </div>
+                  </details>
+                  {% endif %}
+                  
+                  {% if preventative_treatment %}
+                  <details class="accordion-item">
+                    <summary class="accordion-header" style="background-color: var(--color-warning); color: var(--color-dark);">🚫 Preventative Measures</summary>
+                    <div class="accordion-content">
+                      <ul>{% for tip in preventative_treatment %}<li>🛑 {{ tip }}</li>{% endfor %}</ul>
+                    </div>
+                  </details>
+                  {% endif %}
+                </div>
+              </div>
+              {% else %}
+              <p style="color: var(--color-dark);">🌿 No disease detected. The plant seems healthy.</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Info Sidebar -->
+          <div class="diagnosis-info">
+            <h2 style="color: var(--color-primary); margin-bottom: 1rem; font-size: 1.5rem;">📸 Photo Tips</h2>
+            
+            <div class="info-card">
+              <h3>🎯 For Best Results</h3>
+              <ul>
+                <li>Use natural daylight when possible</li>
+                <li>Keep the plant in focus</li>
+                <li>Take close-up shots of affected areas</li>
+                <li>Include multiple angles if possible</li>
+              </ul>
+            </div>
+
+            <div class="tips-grid">
+              <div class="tip-item">
+                <strong>📌 Clear Lighting</strong>
+                <p>Make sure the plant is well-lit. Natural sunlight works best, but avoid harsh shadows.</p>
+              </div>
+
+              <div class="tip-item">
+                <strong>🔍 Focus on Affected Areas</strong>
+                <p>Take close-up photos of leaves, stems, or any visible symptoms of disease or damage.</p>
+              </div>
+
+              <div class="tip-item">
+                <strong>⚖️ Balance & Composition</strong>
+                <p>Center the affected area in the frame. Keep the camera steady to avoid blurry images.</p>
+              </div>
+
+              <div class="tip-item">
+                <strong>🌿 Show Context</strong>
+                <p>Include enough of the plant to show both healthy and affected areas for better diagnosis.</p>
+              </div>
+
+              <div class="tip-item">
+                <strong>📱 Image Quality</strong>
+                <p>Use the highest resolution available. Avoid heavily compressed images.</p>
+              </div>
+
+              <div class="tip-item">
+                <strong>🎨 Avoid Filters</strong>
+                <p>Don't use filters or image effects. The original photo provides the most accurate diagnosis.</p>
+              </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1rem; background-color: var(--color-light); border-radius: 0.5rem; border-left: 4px solid var(--color-success);">
+              <strong style="color: var(--color-success); display: block; margin-bottom: 0.5rem;">💡 Pro Tip</strong>
+              <p style="color: var(--color-dark-variant); font-size: 0.9rem; margin: 0;">Our AI analyzes plant diseases with high accuracy. For best results, follow these guidelines when capturing your plant photos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="right-section">
+      <div class="nav">
+        <button id="menu-btn">
+          <span class="material-icons-sharp">menu</span>
+        </button>
+        <div class="dark-mode">
+          <span class="material-icons-sharp active">light_mode</span>
+          <span class="material-icons-sharp">dark_mode</span>
+        </div>
+        <div class="profile">
+          <div class="info">
+            <p>Hey, <b>{{ username }}</b></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('file-upload');
+    const container = document.querySelector('.upload-image-container');
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (file && file.type.startsWith('image/')) {
+
+        const imageURL = URL.createObjectURL(file);
+        container.innerHTML = '<img src="' + imageURL + '" alt="Plant Image" style="max-width: 100%; height: auto;" />';
+      }
+    });
+  </script>
+  <script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+
+</html>

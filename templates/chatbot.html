@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <title>AgroAssistant</title>
+</head>
+
+<body>
+    <div class="container">
+        {% include 'navbar.html' %}
+
+        <main>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h1 style="margin: 1rem 0 0 1.5rem; padding: 0;">AgriAI</h1>
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div class="dark-mode" style="margin: 0;">
+                        <span class="material-icons-sharp active">light_mode</span>
+                        <span class="material-icons-sharp">dark_mode</span>
+                    </div>
+                    <div class="profile" style="margin: 0;">
+                        <div class="info" style="margin: 0;">
+                            <p style="margin: 0;">Hey, <b>{{ username }}</b></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-and-links" style="margin-top: 1.5rem;">
+                <div class="chat-container">
+                    <div class="chat-box" id="chat-box"></div>
+                    <div class="chat-input">
+                        <form id="chat-form">
+                            <input type="text" id="question" name="question"
+                                placeholder="Ask AgriBot about agriculture..." />
+                            <button type="submit">
+                                <span class="material-icons-sharp">send</span>
+                            </button>
+                        </form>
+                        <button type="button" class="btn-danger" id="clear-btn" onclick="clearText()">
+                            <span class="material-icons-sharp">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="info-panels">
+                    <div class="agriculture-links">
+                        <h3>Helpful Websites</h3>
+                        <ul>
+                            <li><a href="https://www.usda.gov" target="_blank">USDA - United States Department of
+                                    Agriculture</a></li>
+                            <li><a href="https://www.fao.org" target="_blank">FAO - Food and Agriculture
+                                    Organization</a></li>
+                            <li><a href="https://www.nass.usda.gov" target="_blank">NASS - National Agricultural
+                                    Statistics Service</a></li>
+                            <li><a href="https://www.agriculture.com" target="_blank">Agriculture.com</a></li>
+                            <li><a href="https://www.cdfa.ca.gov" target="_blank">CDFA - California Department of Food
+                                    and Agriculture</a></li>
+                        </ul>
+                    </div>
+                    <div class="agriculture-news">
+                        <h3>Latest Agricultural News</h3>
+                        <ul>
+                            <li><a href="https://www.agriculture.com/news" target="_blank">Crop Prices Reach New
+                                    High</a></li>
+                            <li><a href="https://www.fao.org/news" target="_blank">Innovative Irrigation Techniques</a>
+                            </li>
+                            <li><a href="https://www.usda.gov/media/press-releases" target="_blank">USDA Updates Farm
+                                    Policies</a></li>
+                            <li><a href="https://www.agweb.com" target="_blank">Sustainable Farming Practices</a></li>
+                            <li><a href="https://www.nass.usda.gov/Newsroom" target="_blank">New Census of Agriculture
+                                    Released</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <div class="right-section">
+            <div class="nav">
+                <button id="menu-btn">
+                    <span class="material-icons-sharp">
+                        menu
+                    </span>
+                </button>
+                <div class="dark-mode">
+                    <span class="material-icons-sharp active">
+                        light_mode
+                    </span>
+                    <span class="material-icons-sharp">
+                        dark_mode
+                    </span>
+                </div>
+                <div class="profile">
+                    <div class="info">
+                        <p>Hey, <b>{{ username }}</b></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const clearBtn = document.getElementById('clear-btn');
+        const chatForm = document.getElementById('chat-form');
+        const chatBox = document.getElementById('chat-box');
+
+        function clearText() {
+        chatBox.innerHTML = '';
+        }
+
+        // ... keep your clearBtn, chatForm, chatBox selectors and clearText() ...
+
+        function addUserMessage(text) {
+        const wrapper = document.createElement('div');
+        wrapper.classList.add('message', 'user');
+        wrapper.innerHTML = `<b>You:</b> ${text}`;
+        chatBox.appendChild(wrapper);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function addBotMessage(text) {
+        const wrapper = document.createElement('div');
+        wrapper.classList.add('message', 'bot');
+        // label
+        const label = document.createElement('b');
+        label.textContent = 'AgriBot:';
+        wrapper.appendChild(label);
+        wrapper.appendChild(document.createTextNode(' '));
+
+        // typewriter span
+        const tw = document.createElement('span');
+        tw.classList.add('typewriter', 'typing');
+        wrapper.appendChild(tw);
+
+        chatBox.appendChild(wrapper);
+
+        // typing animation
+        let i = 0, speed = 30;
+        const typer = setInterval(() => {
+            tw.textContent += text.charAt(i++);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            if (i >= text.length) {
+            clearInterval(typer);
+            tw.classList.remove('typing');
+            }
+        }, speed);
+        }
+
+        // ... rest of your submit handler and clearBtn listener unchanged ...
+
+
+        chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inputEl = document.getElementById('question');
+        const questionText = inputEl.value.trim();
+        if (!questionText) return;
+
+        addUserMessage(questionText);
+        inputEl.value = '';
+
+        fetch('/chatbot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: questionText })
+        })
+            .then(res => res.json())
+            .then(data => {
+            addBotMessage(data.response);
+            })
+            .catch(err => {
+            console.error('Error:', err);
+            addBotMessage('Sorry, something went wrong.');
+            });
+        });
+
+        clearBtn.addEventListener('click', clearText);
+    </script>
+
+    <style>
+        .chat-and-links {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2rem;
+            width: 100%;
+            margin: 0;
+            height: calc(100vh - 120px);
+        }
+
+        .chat-container {
+            flex: 4;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-white);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            height: 100%;
+            min-height: 0;
+        }
+
+        .info-panels {
+            display: flex;
+            flex-direction: row;
+            gap: 2rem;
+            flex: 3;
+            height: 100%;
+        }
+
+        .agriculture-links,
+        .agriculture-news {
+            flex: 1;
+            background-color: var(--color-white);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            height: 100%;
+            overflow-y: auto;
+            max-width: 350px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .agriculture-links h3,
+        .agriculture-news h3 {
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            text-align: center;
+        }
+
+
+        .agriculture-links ul,
+        .agriculture-news ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .agriculture-links li,
+        .agriculture-news li {
+            margin: 0.5rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .agriculture-links li:last-child,
+        .agriculture-news li:last-child {
+            border-bottom: none;
+        }
+
+        .agriculture-links a,
+        .agriculture-news a {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .agriculture-links a:hover,
+        .agriculture-news a:hover {
+            text-decoration: underline;
+            color: var(--color-primary-dark);
+        }
+
+        main {
+            margin-top: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-box {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: var(--color-background);
+            border-radius: var(--border-radius-2);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .chat-input form {
+            display: flex;
+            flex: 1;
+            gap: 0.5rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.8rem;
+            border-radius: var(--border-radius-2);
+            border: 1px solid var(--color-light);
+            background-color: var(--form-background);
+        }
+
+        .chat-input button {
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: var(--border-radius-2);
+            padding: 0.8rem;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* base bubble style */
+        .message {
+            max-width: 70%;
+            margin: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        /* user bubble on left */
+        .message.user {
+            align-self: flex-start;
+            background-color: var(--color-light);
+            border: 1px solid #ddd;
+        }
+
+        /* bot bubble on right */
+        .message.bot {
+            align-self: flex-end;
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .typewriter.typing {
+            border-right-color: currentColor;
+        }
+
+        /* Override container width for full page layout */
+        .container {
+            width: 100%;
+            gap: 1rem;
+            padding: 1rem;
+            grid-template-columns: 12rem auto 1fr !important;
+        }
+
+        aside {
+            height: 100vh;
+        }
+
+        /* Hide or minimize the right-section */
+        .right-section {
+            display: none;
+        }
+
+        /* Make main take full width */
+        main {
+            grid-column: 2 / 4;
+            width: 100%;
+        }
+
+        /* Ensure chat-and-links expands properly */
+        main .chat-and-links {
+            height: calc(100vh - 160px);
+            padding: 0;
+        }
+    </style>
+    <script src="{{ url_for('static', filename='index.js') }}"></script>
+</body>
+
+</html>
